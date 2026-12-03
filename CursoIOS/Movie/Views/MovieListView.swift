@@ -1,18 +1,11 @@
-//  MovieListView.swift
-//  CursoIOS
-//
-//  Pantalla de listado de películas consumiendo https://api.themoviedb.org/3/.
-
+// MovieListView.swift
 import SwiftUI
 
 struct MovieListView: View {
     @StateObject private var viewModel: MovieListViewModel
     @EnvironmentObject private var favoritesStore: MovieFavoritesStore
     @State private var selectedMovie: MovieListItem?
-    private let gridColumns: [GridItem] = [
-        GridItem(.flexible(), spacing: 16),
-        GridItem(.flexible(), spacing: 16)
-    ]
+    private let gridColumns: [GridItem] = [.flexible(), .flexible()]
 
     @MainActor
     init(viewModel: MovieListViewModel? = nil) {
@@ -22,15 +15,16 @@ struct MovieListView: View {
     var body: some View {
         ZStack {
             Color(.systemGroupedBackground).ignoresSafeArea()
-            if viewModel.isLoadingInitial || (!viewModel.hasCompletedInitialLoad && viewModel.movies.isEmpty) {
-                loadingStateView.transition(.opacity.combined(with: .scale(scale: 0.94)))
-            } else if let errorMessage = viewModel.errorMessage, viewModel.movies.isEmpty {
-                errorStateView(message: errorMessage).transition(.opacity.combined(with: .move(edge: .bottom)))
-            } else {
-                contentScrollView.transition(.opacity)
+            Group {
+                if viewModel.isLoadingInitial || (!viewModel.hasCompletedInitialLoad && viewModel.movies.isEmpty) {
+                    loadingStateView
+                } else if let errorMessage = viewModel.errorMessage, viewModel.movies.isEmpty {
+                    errorStateView(message: errorMessage)
+                } else {
+                    contentScrollView
+                }
             }
         }
-        .animation(.easeInOut(duration: 0.3), value: viewModel.isLoadingInitial)
         .navigationTitle("Películas")
         .navigationBarTitleDisplayMode(.large)
         .searchable(text: $viewModel.searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Buscar películas...")
@@ -63,18 +57,26 @@ struct MovieListView: View {
         }.frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-}
+    private func errorStateView(message: String) -> some View {
+        VStack(spacing: 16) {
+            Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 50)).foregroundStyle(.red.opacity(0.7))
+            Text("Error al cargar películas").font(.headline).foregroundStyle(.primary)
+            Text(message).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center).padding(.horizontal, 40)
+            Button { Task { await viewModel.refresh() } } label: {
+                Text("Reintentar").font(.headline.weight(.semibold)).foregroundStyle(.white)
+                    .padding(.horizontal, 24).padding(.vertical, 10).background(.blue, in: Capsule())
+            }
+        }.padding()
 
 private struct MovieCardView: View {
     let movie: MovieListItem
+    @EnvironmentObject private var favoritesStore: MovieFavoritesStore
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             ZStack(alignment: .bottomLeading) {
                 if let posterURL = movie.posterURL {
-                    AsyncImage(url: posterURL) { image in
-                        image.resizable().aspectRatio(contentMode: .fill)
-                    } placeholder: { Color(.tertiarySystemGroupedBackground) }
-                    .frame(height: 200).clipped()
+                    AsyncImage(url: posterURL) { image in image.resizable().aspectRatio(contentMode: .fill) } placeholder: { Color(.tertiarySystemGroupedBackground) }.frame(height: 200).clipped()
                 } else { Color(.tertiarySystemGroupedBackground).frame(height: 200) }
                 HStack(spacing: 4) {
                     Image(systemName: "star.fill").font(.system(size: 10, weight: .bold)).foregroundStyle(.yellow)
@@ -103,42 +105,20 @@ private struct MovieCardView: View {
 
 private extension MovieListItem {
     func genresDisplay(for ids: [Int]) -> String {
-        let genreMap: [Int: String] = [
-            28: "Acción", 12: "Aventura", 16: "Animación", 35: "Comedia",
-            80: "Crimen", 99: "Documental", 18: "Drama", 10751: "Familia",
-            14: "Fantasía", 36: "Historia", 27: "Terror", 10402: "Música",
-            9648: "Misterio", 10749: "Romance", 878: "Ciencia ficción",
-            10770: "Película de TV", 53: "Suspenso", 10752: "Bélica", 37: "Western"
-        ]
+        let genreMap: [Int: String] = [28: "Acción", 12: "Aventura", 16: "Animación", 35: "Comedia", 80: "Crimen", 99: "Documental", 18: "Drama", 10751: "Familia", 14: "Fantasía", 36: "Historia", 27: "Terror", 10402: "Música", 9648: "Misterio", 10749: "Romance", 878: "Ciencia ficción", 10770: "Película de TV", 53: "Suspenso", 10752: "Bélica", 37: "Western"]
         let names = ids.compactMap { genreMap[$0] }
         return names.isEmpty ? "Sin género" : names.joined(separator: ", ")
     }
 }
 
 #Preview("Películas - Claro") {
-    NavigationStack {
-        MovieListView(viewModel: MovieListViewModel(preloadedMovies: MovieListItem.sampleList))
-    }
+    NavigationStack { MovieListView(viewModel: MovieListViewModel(preloadedMovies: MovieListItem.sampleList)) }
     .environmentObject(MovieFavoritesStore(initialFavorites: [13501]))
     .preferredColorScheme(.light)
 }
 
 #Preview("Películas - Oscuro") {
-    NavigationStack {
-        MovieListView(viewModel: MovieListViewModel(preloadedMovies: MovieListItem.sampleList))
-    }
+    NavigationStack { MovieListView(viewModel: MovieListViewModel(preloadedMovies: MovieListItem.sampleList)) }
     .environmentObject(MovieFavoritesStore(initialFavorites: [13501]))
     .preferredColorScheme(.dark)
-}
-    private func errorStateView(message: String) -> some View {
-        VStack(spacing: 16) {
-            Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 50)).foregroundStyle(.red.opacity(0.7))
-            Text("Error al cargar películas").font(.headline).foregroundStyle(.primary)
-            Text(message).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center).padding(.horizontal, 40)
-            Button { Task { await viewModel.refresh() } } label: {
-                Text("Reintentar").font(.headline.weight(.semibold)).foregroundStyle(.white)
-                    .padding(.horizontal, 24).padding(.vertical, 10).background(.blue, in: Capsule())
-            }
-        }.padding()
-    }
 }

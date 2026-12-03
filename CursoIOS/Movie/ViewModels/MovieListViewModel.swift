@@ -1,9 +1,4 @@
-//  MovieListViewModel.swift
-//  CursoIOS
-//
-//  ViewModel de la pantalla de listado de películas (arquitectura MVVM).
-//  Coordina la carga de películas desde TMDB y la gestión de favoritos/búsqueda.
-
+// MovieListViewModel.swift
 import Combine
 import Foundation
 
@@ -15,7 +10,6 @@ enum MovieFilterOption: String, CaseIterable, Identifiable {
 
 @MainActor
 final class MovieListViewModel: ObservableObject {
-
     @Published private(set) var movies: [MovieListItem] = []
     @Published var searchText: String = ""
     @Published var selectedFilter: MovieFilterOption = .all
@@ -34,10 +28,7 @@ final class MovieListViewModel: ObservableObject {
     private let service: MovieServiceProtocol
     private let favoritesStore: MovieFavoritesStore
 
-    init(
-        service: MovieServiceProtocol? = nil,
-        favoritesStore: MovieFavoritesStore? = nil
-    ) {
+    init(service: MovieServiceProtocol? = nil, favoritesStore: MovieFavoritesStore? = nil) {
         self.service = service ?? MovieService.shared
         self.favoritesStore = favoritesStore ?? MovieFavoritesStore()
     }
@@ -128,11 +119,7 @@ extension MovieListViewModel {
 
 private final class PreviewMovieService: MovieServiceProtocol {
     func fetchDiscoverMovies(page: Int) async throws -> MovieListResponse {
-        MovieListResponse(
-            page: 1, totalPages: 1,
-            totalResults: MovieListItem.sampleList.count,
-            results: MovieListItem.sampleList
-        )
+        MovieListResponse(page: 1, totalPages: 1, totalResults: MovieListItem.sampleList.count, results: MovieListItem.sampleList)
     }
     func fetchMovieDetail(id: Int) async throws -> MovieDetail {
         MovieDetail.sampleCoraline

@@ -1,14 +1,9 @@
-//  MovieDetailView.swift
-//  CursoIOS
-//
-//  Pantalla de detalle de una película con información completa y acciones de favorito.
-
+// MovieDetailView.swift
 import SwiftUI
 
 struct MovieDetailView: View {
     @StateObject private var viewModel: MovieDetailViewModel
     @EnvironmentObject private var favoritesStore: MovieFavoritesStore
-    @State private var isDetailLoaded: Bool = false
 
     @MainActor
     init(movie: MovieListItem, viewModel: MovieDetailViewModel? = nil) {
@@ -38,14 +33,13 @@ struct MovieDetailView: View {
                 }
             }
         }
-        .task { await viewModel.loadDetail(); isDetailLoaded = true }
+        .task { await viewModel.loadDetail() }
     }
+
     private var headerSection: some View {
         ZStack(alignment: .bottomLeading) {
             if let backdropURL = viewModel.detail?.backdropURL ?? viewModel.listItem.backdropURL {
-                AsyncImage(url: backdropURL) { image in
-                    image.resizable().aspectRatio(contentMode: .fill)
-                } placeholder: { Color(.tertiarySystemGroupedBackground) }
+                AsyncImage(url: backdropURL) { image in image.resizable().aspectRatio(contentMode: .fill) } placeholder: { Color(.tertiarySystemGroupedBackground) }
                 .frame(height: 260).clipped()
             } else { Color(.tertiarySystemGroupedBackground).frame(height: 260) }
             LinearGradient(colors: [.clear, .black.opacity(0.8)], startPoint: .center, endPoint: .bottom)
@@ -72,14 +66,13 @@ struct MovieDetailView: View {
             }.padding(16)
         }
     }
+}
 
     private var detailContentCard: some View {
         VStack(alignment: .leading, spacing: 20) {
             HStack(alignment: .top, spacing: 16) {
                 if let posterURL = viewModel.detail?.posterURL ?? viewModel.listItem.posterURL {
-                    AsyncImage(url: posterURL) { image in
-                        image.resizable().aspectRatio(contentMode: .fill)
-                    } placeholder: { Color(.tertiarySystemGroupedBackground) }
+                    AsyncImage(url: posterURL) { image in image.resizable().aspectRatio(contentMode: .fill) } placeholder: { Color(.tertiarySystemGroupedBackground) }
                     .frame(width: 100, height: 150).cornerRadius(12)
                 } else { Color(.tertiarySystemGroupedBackground).frame(width: 100, height: 150).cornerRadius(12) }
                 VStack(alignment: .leading, spacing: 8) {
@@ -106,25 +99,6 @@ struct MovieDetailView: View {
                         }
                     }
                     Text(viewModel.detail?.overview ?? viewModel.listItem.overview ?? "Sinopsis no disponible.")
-}
-
-#Preview("Detalle Coraline - Claro") {
-    NavigationStack {
-        MovieDetailView(movie: .sampleCoraline,
-            viewModel: MovieDetailViewModel(listItem: .sampleCoraline, preloadedDetail: .sampleCoraline, isPreviewMode: true))
-    }
-    .environmentObject(MovieFavoritesStore(initialFavorites: [13501]))
-    .preferredColorScheme(.light)
-}
-
-#Preview("Detalle Coraline - Oscuro") {
-    NavigationStack {
-        MovieDetailView(movie: .sampleCoraline,
-            viewModel: MovieDetailViewModel(listItem: .sampleCoraline, preloadedDetail: .sampleCoraline, isPreviewMode: true))
-    }
-    .environmentObject(MovieFavoritesStore())
-    .preferredColorScheme(.dark)
-}
                         .font(.body).foregroundStyle(.secondary).lineLimit(nil).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer()
@@ -146,4 +120,16 @@ struct MovieDetailView: View {
         .padding(20)
         .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Color(.secondarySystemGroupedBackground)))
     }
+}
+
+#Preview("Detalle Coraline - Claro") {
+    NavigationStack { MovieDetailView(movie: .sampleCoraline, viewModel: MovieDetailViewModel(listItem: .sampleCoraline, preloadedDetail: .sampleCoraline, isPreviewMode: true)) }
+    .environmentObject(MovieFavoritesStore(initialFavorites: [13501]))
+    .preferredColorScheme(.light)
+}
+
+#Preview("Detalle Coraline - Oscuro") {
+    NavigationStack { MovieDetailView(movie: .sampleCoraline, viewModel: MovieDetailViewModel(listItem: .sampleCoraline, preloadedDetail: .sampleCoraline, isPreviewMode: true)) }
+    .environmentObject(MovieFavoritesStore())
+    .preferredColorScheme(.dark)
 }

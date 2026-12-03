@@ -22,6 +22,10 @@ struct ContentView: View {
     /// Se inyecta mediante `.environmentObject(...)` para que Home, Listado y Detalle compartan la misma fuente de verdad.
     @StateObject private var favoritesStore = PokemonFavoritesStore()
 
+    /// Almacén compartido de películas favoritos, persistido en `UserDefaults`.
+    /// Se inyecta mediante `.environmentObject(...)` para que MovieListView y MovieDetailView compartan la misma fuente de verdad.
+    @StateObject private var movieFavoritesStore = MovieFavoritesStore()
+
     /// Preferencia de apariencia global (Automático, Claro u Oscuro) controlada desde el Home.
     @State private var selectedTheme: AppThemeOption = .system
 
@@ -65,6 +69,8 @@ struct ContentView: View {
         }
         // Inyecta el almacén de favoritos en toda la jerarquía de vistas hijas.
         .environmentObject(favoritesStore)
+        // Inyecta el almacén de favoritos de películas para el módulo de Películas.
+        .environmentObject(movieFavoritesStore)
         // Aplica el tema elegido globalmente (cuando es `.system`, devuelve `nil` y respeta el sistema).
         .preferredColorScheme(selectedTheme.colorScheme)
     }
